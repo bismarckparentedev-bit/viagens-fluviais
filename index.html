@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gestão de viagens fluviais e encomendas com painel de indicadores — projeto de portfólio.">
+  <title>Viagens Fluviais</title>
+  <link rel="stylesheet" href="painel.css">
+  <style>:root { --marca: #0e7490; }</style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="lateral">
+      <div class="marca"><span class="marca-icone">🚤</span><div>Navega Amazonas<small>Empresa fictícia</small></div></div>
+      <nav class="nav" aria-label="Seções">
+        <button type="button" data-view="painel"><span class="ico">📊</span><span class="txt">Painel</span></button>
+        <button type="button" data-view="viagens"><span class="ico">🧭</span><span class="txt">Viagens</span></button>
+        <button type="button" data-view="encomendas"><span class="ico">📦</span><span class="txt">Encomendas</span></button>
+      </nav>
+      <div class="lateral-rodape">
+        <button type="button" class="botao-tema"></button>
+        <button type="button" class="botao-tema" id="restaurar" title="Apaga suas alterações e volta aos dados de exemplo">↺ <span class="txt">Dados de exemplo</span></button>
+        <p class="nota">Versão de demonstração: sem login, dados só neste navegador.</p>
+      </div>
+    </aside>
+
+    <main class="conteudo">
+      <!-- Painel -->
+      <section class="view" id="view-painel">
+        <header class="cabecalho">
+          <div><h1>Painel de operações</h1><p>Saídas de Manaus, ocupação e encomendas</p></div>
+          <div class="acoes">
+            <button type="button" class="btn sec" data-nova-encomenda>+ Encomenda</button>
+            <button type="button" class="btn" data-nova-viagem>+ Viagem</button>
+          </div>
+        </header>
+        <div class="kpis">
+          <div id="k-saidas"></div><div id="k-ocupacao"></div><div id="k-encomendas"></div><div id="k-receita"></div>
+        </div>
+        <div class="grade">
+          <article class="card c-8">
+            <div class="card-topo"><h2>Receita por semana</h2><span class="card-sub">passagens e fretes, últimas 8 semanas</span></div>
+            <div id="g-receita"></div>
+          </article>
+          <article class="card c-4">
+            <div class="card-topo"><h2>Ocupação das próximas saídas</h2><span class="card-sub">% dos lugares vendidos</span></div>
+            <div id="g-ocupacao"></div>
+          </article>
+          <article class="card c-6">
+            <div class="card-topo"><h2>Passageiros por destino</h2><span class="card-sub">últimos 30 dias</span></div>
+            <div id="g-destinos"></div>
+          </article>
+          <article class="card c-6">
+            <div class="card-topo"><h2>Encomendas por situação</h2><span class="card-sub">viagens dos últimos 30 dias e próximas</span></div>
+            <div id="g-encomendas"></div>
+            <div class="card-topo" style="margin-top:1.25rem"><h2>Peso embarcado</h2><span class="card-sub">últimos 30 dias</span></div>
+            <div id="g-peso"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Viagens -->
+      <section class="view" id="view-viagens" hidden>
+        <header class="cabecalho">
+          <div><h1>Viagens</h1><p id="resumo-viagens"></p></div>
+          <div class="acoes"><button type="button" class="btn" data-nova-viagem>+ Cadastrar viagem</button></div>
+        </header>
+        <div class="filtros">
+          <select id="f-periodo" aria-label="Período">
+            <option value="proximas">Próximas saídas</option><option value="passadas">Já realizadas</option><option value="">Todas</option>
+          </select>
+          <select id="f-destino" aria-label="Destino"><option value="">Todos os destinos</option></select>
+        </div>
+        <article class="card">
+          <div class="tabela-envolve">
+            <table>
+              <thead><tr><th>Código</th><th>Saída</th><th>Destino</th><th>Embarcação</th><th class="num">Ocupação</th><th class="num">Passagem</th><th class="num">Encomendas</th><th>Situação</th><th></th></tr></thead>
+              <tbody id="t-viagens"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- Encomendas -->
+      <section class="view" id="view-encomendas" hidden>
+        <header class="cabecalho">
+          <div><h1>Encomendas</h1><p id="resumo-encomendas"></p></div>
+          <div class="acoes"><button type="button" class="btn" data-nova-encomenda>+ Cadastrar encomenda</button></div>
+        </header>
+        <div class="filtros">
+          <input type="search" id="busca-enc" placeholder="Buscar por código, remetente ou destinatário" aria-label="Buscar">
+          <select id="f-status-enc" aria-label="Situação"><option value="">Todas as situações</option></select>
+        </div>
+        <article class="card">
+          <div class="tabela-envolve">
+            <table>
+              <thead><tr><th>Código</th><th>Remetente</th><th>Destinatário</th><th>Viagem</th><th>Descrição</th><th class="num">Peso</th><th class="num">Frete</th><th>Situação</th><th></th></tr></thead>
+              <tbody id="t-encomendas"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="d-viagem">
+    <h2>Cadastrar viagem</h2>
+    <form class="form" method="dialog" id="form-viagem">
+      <label>Destino <select name="destino" required></select></label>
+      <label>Embarcação <select name="barco" required></select></label>
+      <label>Data de saída <input name="data" type="date" required></label>
+      <label>Horário <input name="hora" type="time" value="07:00" required></label>
+      <label>Preço da passagem (R$) <input name="preco" type="number" min="1" step="0.01" required></label>
+      <label>Passagens já vendidas <input name="vendidos" type="number" min="0" step="1" value="0"></label>
+      <p class="largo card-sub" id="viagem-aviso"></p>
+      <div class="rodape-form">
+        <button type="button" class="btn sec" data-fechar>Cancelar</button>
+        <button type="submit" class="btn">Cadastrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="d-encomenda">
+    <h2>Cadastrar encomenda</h2>
+    <form class="form" method="dialog" id="form-encomenda">
+      <label>Remetente <input name="remetente" required maxlength="40"></label>
+      <label>Destinatário <input name="destinatario" required maxlength="40"></label>
+      <label class="largo">Viagem <select name="viagem" required></select></label>
+      <label class="largo">Descrição <input name="descricao" required maxlength="60" placeholder="Ex.: 2 caixas de medicamentos"></label>
+      <label>Peso (kg) <input name="peso" type="number" min="0.1" step="0.1" required></label>
+      <label>Frete (R$) <input name="frete" type="number" min="0" step="0.01" required></label>
+      <p class="largo card-sub">Frete sugerido: R$ 20,00 + R$ 4,00 por kg (calculado ao digitar o peso).</p>
+      <div class="rodape-form">
+        <button type="button" class="btn sec" data-fechar>Cancelar</button>
+        <button type="submit" class="btn">Cadastrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <a class="pill-portfolio" href="https://bismarckparentedev-bit.github.io/#projetos">← Portfólio</a>
+  <script src="painel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
